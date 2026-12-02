@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c111c">
+<title>LevelUp — ارتقِ بحياتك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<style>
+:root{--bg:#0c111c;--panel:#131b2b;--panel2:#182238;--line:#26324d;--ink:#e9e4d6;--mut:#8d97ad;--gold:#c9a45c;--gold2:#e6c887;--green:#4ade80;--orange:#ff9f43;--red:#f87171;--blue:#7aa2f7}
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans Arabic',sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 85% -10%,rgba(201,164,92,.09),transparent 60%),radial-gradient(900px 500px at 10% 110%,rgba(122,162,247,.07),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+h1,h2,h3,.brand,.kpi .n{font-family:'Amiri',serif}
+::selection{background:rgba(201,164,92,.4)}
+.mut{color:var(--mut)}.gold{color:var(--gold2)}
+button{font-family:inherit}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font-family:inherit;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.btn{padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-size:14px;transition:.2s}
+.btn:hover{border-color:var(--gold)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1408;font-weight:700;border:none}
+.btn-gold:hover{filter:brightness(1.08)}
+.btn-sm{padding:5px 12px;font-size:12.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kpi .n{font-size:32px;color:var(--gold2);line-height:1.2}
+.kpi .l{font-size:13px;color:var(--mut)}
+h2.sec{font-size:25px;margin:4px 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pill.gold{color:var(--gold2);border-color:rgba(201,164,92,.5)}
+.pill.green{color:var(--green);border-color:rgba(74,222,128,.4)}
+.pill.orange{color:var(--orange);border-color:rgba(255,159,67,.5)}
+.pill.red{color:var(--red);border-color:rgba(248,113,113,.5)}
+.pill.blue{color:var(--blue);border-color:rgba(122,162,247,.4)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;flex:1;min-width:60px}
+.fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .6s}
+#topbar{position:sticky;top:0;z-index:50;background:rgba(12,17,28,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:18px;padding:12px 22px 4px;flex-wrap:wrap}
+.brand{font-size:27px;color:var(--gold2)}
+.brand small{font-size:11px;color:var(--mut);font-family:'IBM Plex Sans Arabic';display:block;letter-spacing:1px}
+.lvl{display:flex;flex-direction:column;gap:4px;min-width:180px}
+.lvl .row{gap:8px;flex-wrap:nowrap}
+#xpText{font-size:11px;color:var(--mut);white-space:nowrap}
+.userbox{margin-inline-start:auto;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--mut)}
+.agent{padding:10px 22px 12px}
+.agent-row{display:flex;gap:10px}
+#agentInput{flex:1;resize:none;height:54px;line-height:1.7}
+.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.chip{padding:6px 15px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--mut);cursor:pointer;font-size:13px;transition:.2s}
+.chip.on{border-color:var(--gold);color:var(--gold2);background:rgba(201,164,92,.12)}
+.agent-status{font-size:11.5px;color:var(--mut);margin-top:7px;display:flex;gap:7px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#5a6478;flex:none}
+.dot.ok{background:var(--green)}.dot.err{background:var(--red)}
+#agentReply{margin-top:9px;padding:10px 14px;border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:10px;background:var(--panel);font-size:13.5px;display:none;line-height:1.9}
+nav.tabs{display:flex;gap:4px;padding:9px 18px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tab{padding:8px 16px;border-radius:10px;color:var(--mut);cursor:pointer;white-space:nowrap;border:1px solid transparent;background:none;font-size:14px}
+.tab.on{color:var(--gold2);border-color:var(--line);background:var(--panel)}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 90px}
+section.tp{display:none}section.tp.on{display:block}
+.item{display:flex;gap:10px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px;flex-wrap:wrap}
+.item.done{opacity:.6}.item.done .t{text-decoration:line-through}
+.t{flex:1;min-width:140px}
+.icobtn{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;width:30px;height:30px;cursor:pointer;flex:none;font-size:13px}
+.icobtn:hover{color:var(--ink);border-color:var(--gold)}
+.check{width:27px;height:27px;border-radius:50%;border:2px solid var(--gold);background:none;color:var(--gold2);cursor:pointer;flex:none;font-size:13px;line-height:1}
+.check.on{background:var(--gold);color:#1a1408}
+.glow-o{animation:go 2s infinite;border-color:rgba(255,159,67,.75)!important}
+.glow-r{animation:gr 1.5s infinite;border-color:rgba(248,113,113,.85)!important}
+@keyframes go{0%,100%{box-shadow:0 0 0 0 rgba(255,159,67,0)}50%{box-shadow:0 0 24px 3px rgba(255,159,67,.35)}}
+@keyframes gr{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 0 26px 4px rgba(248,113,113,.4)}}
+.mod{position:fixed;inset:0;background:rgba(5,8,14,.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:34px 14px;overflow-y:auto}
+.mod.on{display:flex}
+.mod-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:620px;width:100%;padding:22px;position:relative;margin-bottom:30px}
+.mod-card.wide{max-width:880px}
+.mod-x{position:absolute;top:12px;inset-inline-end:12px}
+.md{line-height:2.05;font-size:15.5px}
+.md h1,.md h2,.md h3{font-family:'Amiri',serif;color:var(--gold2);margin:20px 0 8px;line-height:1.5}
+.md h1{font-size:27px}.md h2{font-size:22px}.md h3{font-size:18px}
+.md code{background:var(--panel2);padding:2px 6px;border-radius:6px;font-size:13px}
+.md pre{background:var(--panel2);padding:12px;border-radius:10px;overflow-x:auto;direction:ltr;text-align:left}
+.md pre code{background:none}
+.md blockquote{border-inline-start:3px solid var(--gold);margin:12px 0;padding:6px 14px;color:var(--mut);background:var(--panel2);border-radius:8px}
+.md table{border-collapse:collapse;width:100%;margin:12px 0}
+.md th,.md td{border:1px solid var(--line);padding:8px;font-size:13.5px}
+.md th{color:var(--gold2)}
+.md ul,.md ol{padding-inline-start:26px}
+.md img{max-width:100%}
+.quiz-q{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.quiz-q label{display:block;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.quiz-q label:hover{background:rgba(201,164,92,.08)}
+.quiz-q input{accent-color:var(--gold);margin-inline-end:8px}
+#toasts{position:fixed;bottom:18px;inset-inline-start:18px;z-index:300;display:flex;flex-direction:column;gap:8px;max-width:min(92vw,400px)}
+.toast{background:var(--panel);border:1px solid var(--line);border-inline-start:3px solid var(--gold);padding:11px 15px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:tin .25s;line-height:1.7}
+.toast.err{border-inline-start-color:var(--red)}
+.toast.ok{border-inline-start-color:var(--green)}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+#authView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:410px;max-width:94vw;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px;text-align:center}
+.auth-brand{font-size:48px;color:var(--gold2);font-family:'Amiri',serif;line-height:1.2}
+.auth-card input{width:100%;margin-top:10px}
+.auth-card .btn{width:100%;margin-top:10px}
+.auth-err{color:var(--red);font-size:12.5px;min-height:18px;margin-top:8px}
+.auth-link{color:var(--mut);font-size:12.5px;cursor:pointer;background:none;border:none;text-decoration:underline;margin-top:10px}
+#genOverlay{position:fixed;inset:0;background:rgba(5,8,14,.9);z-index:150;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;text-align:center;padding:20px}
+#genOverlay.on{display:flex}
+.spin{width:46px;height:46px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#genQuote{font-family:'Amiri',serif;font-size:21px;color:var(--gold2);max-width:540px;line-height:2}
+.tree-c{margin-bottom:12px}
+.tree-head{cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tree-body{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.tree-c.open .tree-body{display:block}
+.skill-row{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--panel2)}
+.ab-chip{display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border:1px solid var(--line);border-radius:99px;margin:3px;font-size:12.5px;background:var(--panel)}
+.ab-chip button{background:none;border:none;color:var(--gold2);cursor:pointer;font-size:13px;padding:0}
+pre.rules{direction:ltr;text-align:left;background:var(--panel2);padding:12px;border-radius:10px;font-size:12px;overflow-x:auto;border:1px solid var(--line);line-height:1.6}
+details summary{cursor:pointer;color:var(--gold2);font-size:14px;margin:6px 0}
+.stat-bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.stat-bar .nm{width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--mut);text-align:center;padding:26px;font-size:14px;border:1px dashed var(--line);border-radius:12px}
+@media(max-width:640px){.brand{font-size:21px}.hd{gap:10px;padding:10px 14px 2px}.agent{padding:8px 14px 10px}.lvl{min-width:140px}main{padding:16px 12px 80px}.userbox span{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== شاشة الدخول ===== -->
+<div id="authView">
+  <div class="auth-card">
+    <div class="auth-brand">LevelUp</div>
+    <div class="mut" style="margin:6px 0 4px">ارتقِ بحياتك… نقطةً نقطة</div>
+    <div class="pill gold" style="display:inline-block;margin-bottom:14px">النسخة التأسيسية 1.0.0</div>
+    <div id="authTitle" class="gold" style="font-size:17px;font-weight:700">تسجيل الدخول</div>
+    <input id="authEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+    <input id="authPass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
+    <button id="authBtn" class="btn btn-gold">دخول</button>
+    <button id="authGoogle" class="btn">الدخول عبر Google</button>
+    <div class="auth-err" id="authErr"></div>
+    <button id="authToggle" class="auth-link">ليس لديك حساب؟ أنشئ حساباً</button><br>
+    <button id="authReset" class="auth-link">نسيت كلمة المرور؟</button>
+  </div>
+</div>
+
+<!-- ===== التطبيق ===== -->
+<div id="appView" style="display:none">
+  <div id="topbar">
+    <div class="hd">
+      <div class="brand">LevelUp<small>e-levelup · 1.0.0</small></div>
+      <div class="lvl">
+        <div class="row"><span id="lvlChip" class="pill gold">المستوى 1 · مبتدئ</span><div class="bar"><div id="xpFill" class="fill" style="width:0%"></div></div></div>
+        <span id="xpText">0 / 100 نقطة</span>
+      </div>
+      <div class="userbox"><span id="userEmail"></span><button id="logoutBtn" class="btn btn-sm">خروج</button></div>
+    </div>
+    <div class="agent">
+      <div class="agent-row">
+        <textarea id="agentInput" placeholder="اكتب للوكيل… مثال: أنجزت ترتيب مكتبي هذا الصباح"></textarea>
+        <button id="agentSend" class="btn btn-gold" style="min-width:96px">إرسال ✦</button>
+      </div>
+      <div class="chips" id="modeChips">
+        <button class="chip on" data-mode="auto">✦ تلقائي</button>
+        <button class="chip" data-mode="task">✅ مهمة</button>
+        <button class="chip" data-mode="habit">🔁 عادة</button>
+        <button class="chip" data-mode="project">📁 مشروع</button>
+        <button class="chip" data-mode="knowledge">📚 معرفة</button>
+        <span class="agent-status"><span id="agentDot" class="dot"></span><span id="agentModel">الوكيل: لم يُختبر بعد</span></span>
+      </div>
+      <div id="agentReply"></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-tab="home">🏛️ اللوحة</button>
+      <button class="tab" data-tab="tasks">✅ المهام</button>
+      <button class="tab" data-tab="habits">🔁 العادات</button>
+      <button class="tab" data-tab="projects">📁 المشاريع</button>
+      <button class="tab" data-tab="knowledge">📚 المعارف</button>
+      <button class="tab" data-tab="tree">🌳 الكفاءات</button>
+      <button class="tab" data-tab="stats">📊 الإحصائيات</button>
+      <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- اللوحة -->
+    <section class="tp on" id="tab-home">
+      <h2 class="sec" id="greetLine">مرحباً</h2>
+      <div class="mut" id="dateLine" style="margin:-8px 0 16px;font-size:13px"></div>
+      <div class="grid g4">
+        <div class="card kpi"><div class="n" id="kToday">0</div><div class="l">نقاط اليوم</div></div>
+        <div class="card kpi"><div class="n" id="kOpen">0</div><div class="l">مهام مفتوحة</div></div>
+        <div class="card kpi"><div class="n" id="kStreak">0</div><div class="l">أطول سلسلة عادة 🔥</div></div>
+        <div class="card kpi"><div class="n" id="kPending">0</div><div class="l">مقالات قيد الفهم ⏳</div></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h2 class="sec" style="font-size:20px">🎯 تركيز اليوم</h2><div id="focusList"></div></div>
+        <div class="card"><h2 class="sec" style="font-size:20px">🕰️ آخر النشاط</h2><div id="activityList"></div></div>
+      </div>
+    </section>
+
+    <!-- المهام -->
+    <section class="tp" id="tab-tasks">
+      <h2 class="sec">✅ المهام <span class="pill gold">5 – 25 نقطة حسب الجهد</span></h2>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row">
+          <input id="taskTitle" placeholder="مهمة جديدة…" style="flex:1;min-width:180px">
+          <input id="taskDue" type="date" title="آخر موعد (اختياري)">
+          <select id="taskPriority"><option>عادية</option><option>مهمة</option><option>عاجلة</option></select>
+          <button id="taskAddBtn" class="btn btn-gold">إضافة</button>
+        </div>
+        <div class="mut" style="font-size:12px;margin-top:8px">عند الإنجاز يصنّف الوكيل المهمة ويمنح النقاط في القدرة ← المهارة ← الكفاءة المناسبة.</div>
+      </div>
+      <div class="chips" id="taskFilters" style="margin:0 0 12px">
+        <button class="chip on" data-f="all">الكل</button><button class="chip" data-f="open">مفتوحة</button><button class="chip" data-f="done">منجزة</button>
+      </div>
+      <div id="tasksList"></div>
+    </section>
+
+    <!-- العادات -->
+    <section class="tp" id="tab-habits">
+      <h2 class="sec">🔁 العادات <span class="pill gold">5 – 12 نقطة يومياً</span> <button id="habitNewBtn" class="btn btn-sm btn-gold">+ عادة جديدة</button></h2>
+      <div id="habitsList" class="grid g3"></div>
+    </section>
+
+    <!-- المشاريع -->
+    <section class="tp" id="tab-projects">
+      <h2 class="sec">📁 المشاريع <span class="pill gold">10 لكل مكوّن + 30 عند الاكتمال</span> <button id="projNewBtn" class="btn btn-sm btn-gold">+ مشروع جديد</button></h2>
+      <div class="mut" style="font-size:12.5px;margin-bottom:12px">يتوهج المشروع <span class="pill orange">برتقالياً</span> عند اقتراب موعده (≤ 3 أيام) و<span class="pill red">أحمر</span> إذا فات.</div>
+      <div id="projectsList" class="grid g2"></div>
+    </section>
+
+    <!-- المعارف -->
+    <section class="tp" id="tab-knowledge">
+      <h2 class="sec">📚 المعارف <span class="pill gold">40 نقطة للمقال</span></h2>
+      <div class="card" style="margin-bottom:12px;font-size:13px">
+        <span class="mut">اطلب من الوكيل (زر «معرفة») أي موضوع ليكتب مقالاً مفصّلاً (~5 دقائق قراءة). القراءة دون فهم تمنح 10% فقط ويبقى المقال «قيد الفهم» حتى تجتاز اختبار الاستيعاب. يُحتفظ بآخر <b class="gold">1000</b> مقال فقط (النسخة المجانية من Firestore). <span id="artCount"></span></span>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="chips" id="artFilters" style="margin:0">
+          <button class="chip on" data-f="all">الكل</button><button class="chip" data-f="unread">جديد</button><button class="chip" data-f="pending">قيد الفهم ⏳</button><button class="chip" data-f="understood">مستوعب ✓</button>
+        </div>
+        <input id="artSearch" placeholder="بحث في العناوين…" style="flex:1;min-width:160px">
+      </div>
+      <div id="articlesList"></div>
+      <div style="text-align:center;margin-top:12px"><button id="moreArtBtn" class="btn btn-sm">تحميل مقالات أقدم</button></div>
+    </section>
+
+    <!-- الكفاءات -->
+    <section class="tp" id="tab-tree">
+      <h2 class="sec">🌳 شجرة الكفاءات <span class="pill blue">الكفاءة ← المهارة ← القدرة</span> <button id="nodeNewBtn" class="btn btn-sm btn-gold">+ إضافة عقدة</button></h2>
+      <div id="treeList"></div>
+    </section>
+
+    <!-- الإحصائيات -->
+    <section class="tp" id="tab-stats">
+      <h2 class="sec">📊 الإحصائيات</h2>
+      <div class="grid g4">
+        <div class="card kpi"><div class="n" id="sWeek">0</div><div class="l">نقاط آخر 7 أيام</div></div>
+        <div class="card kpi"><div class="n" id="sTotal">0</div><div class="l">إجمالي النقاط</div></div>
+        <div class="card kpi"><div class="n" id="sTasks">0</div><div class="l">مهام منجزة</div></div>
+        <div class="card kpi"><div class="n" id="sArts">0</div><div class="l">مقالات مستوعبة</div></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h2 class="sec" style="font-size:19px">نبض آخر 14 يوماً</h2><canvas id="chartDays" height="210"></canvas></div>
+        <div class="card"><h2 class="sec" style="font-size:19px">توزيع الكفاءات</h2><canvas id="chartComps" height="210"></canvas></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h2 class="sec" style="font-size:19px">أبرز القدرات</h2><div id="topAbilities"></div></div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="tp" id="tab-settings">
+      <h2 class="sec">⚙️ الإعدادات</h2>
+      <div class="grid g2">
+        <div class="card">
+          <h2 class="sec" style="font-size:19px">🤖 وكيل Gemini</h2>
+          <label class="mut" style="font-size:12.5px">مفتاح API (يُحفظ على هذا الجهاز فقط — لا يوجد مفتاح داخل الكود)</label>
+          <div class="row" style="margin-top:6px"><input id="keyInput" type="password" style="flex:1;min-width:200px" placeholder="الصق مفتاح Gemini هنا (AQ.… أو AIza…)"><button id="keySave" class="btn btn-sm btn-gold">حفظ</button></div>
+          <label class="mut" style="font-size:12.5px;display:block;margin-top:12px">النموذج (يُكتشف تلقائياً الأنسب فالأحدث المتاح)</label>
+          <div class="row" style="margin-top:6px">
+            <select id="modelSelect" style="flex:1;min-width:180px"><option value="">— اكتشاف تلقائي —</option></select>
+            <button id="discoverBtn" class="btn btn-sm">اكتشاف النماذج</button>
+            <button id="testBtn" class="btn btn-sm">اختبار</button>
+          </div>
+          <div id="gemStatus" class="mut" style="font-size:12.5px;margin-top:10px">يدعم مفاتيح AQ الجديدة والمفاتيح القياسية، مع تبديل تلقائي للنموذج عند أي عطل.</div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="font-size:19px">🗄️ البيانات و Firebase</h2>
+          <div class="row"><button id="exportBtn" class="btn btn-sm">⬇️ تصدير بياناتي JSON</button></div>
+          <details style="margin-top:12px">
+            <summary>قواعد Firestore المطلوبة (انسخها في Console)</summary>
+            <pre class="rules" id="rulesPre">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+                        && request.auth.uid == uid;
+    }
+  }
+}</pre>
+            <button id="copyRules" class="btn btn-sm">نسخ القواعد</button>
+          </details>
+          <details style="margin-top:8px">
+            <summary>تهيئة تسجيل الدخول</summary>
+            <div class="mut" style="font-size:13px;line-height:2">من Firebase Console ← Authentication ← Sign-in method فعّل <b>Email/Password</b> (وGoogle اختيارياً). البيانات كلها تحت <span dir="ltr">users/{uid}</span> الخاص بك.</div>
+          </details>
+          <div class="mut" style="font-size:12px;margin-top:12px;line-height:1.9">✅ لا يوجد أي مفتاح داخل الكود — آمن للدفع إلى GitHub. مفتاح Gemini يُحفظ في متصفحك فقط (localStorage)، وإعدادات Firebase أعلاه معلومات نشر عامة بطبيعتها.</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px;text-align:center">
+        <div class="brand" style="font-size:22px">LevelUp</div>
+        <div class="mut" style="font-size:12.5px">النسخة التأسيسية 1.0.0 · مهام + عادات + مشاريع + معارف · تلعيب معتدل بالنقاط · Firebase + Gemini</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- نافذة منبثقة عامة -->
+<div class="mod" id="modal"><div class="mod-card" id="modalCard"></div></div>
+
+<!-- شاشة توليد المقال -->
+<div id="genOverlay">
+  <div class="spin"></div>
+  <div class="gold" style="font-size:17px">الوكيل يكتب لك مقالاً مفصّلاً… (~30 ثانية)</div>
+  <div id="genQuote"></div>
+</div>
+
+<div id="toasts"></div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,collection,setDoc,getDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,limit,serverTimestamp,increment,writeBatch,getDocs} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig={apiKey:"AIzaSyCjFcVxpFtrj_3w8o9gc9QuTp7-kSykBG4",authDomain:"e-levelup.firebaseapp.com",projectId:"e-levelup",storageBucket:"e-levelup.firebasestorage.app",messagingSenderId:"796528614678",appId:"1:796528614678:web:0e8c92121bf66d17c1c437",measurementId:"G-R7V76TNB17"};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+(async()=>{try{const m=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js');if(await m.isSupported())m.getAnalytics(app);}catch(e){}})();
+
+/* ---------- أدوات ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.innerHTML=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4600);}
+function openModal(html,wide){const c=$('#modalCard');c.className='mod-card'+(wide?' wide':'');c.innerHTML='<button class="icobtn mod-x" id="modX">✕</button>'+html;$('#modal').classList.add('on');$('#modX').onclick=closeModal;}
+function closeModal(){$('#modal').classList.remove('on');}
+function todayKey(off=0){const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dayDiff(dl){return Math.round((Date.parse(dl+'T00:00:00')-Date.parse(todayKey()+'T00:00:00'))/864e5);}
+function validDue(d){return (typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))?d:null;}
+function fmtTs(ts){const d=ts&&ts.toDate?ts.toDate():new Date();if(todayKey()===d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate();}
+function hashId(s){let h=5381;for(let i=0;i<s.length;i++){h=((h*33)^s.charCodeAt(i))>>>0;}return h.toString(36);}
+function norm(s){return String(s||'').trim().toLowerCase().replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ');}
+function clamp(n,a,b){return Math.max(a,Math.min(b,Math.round(Number(n)||a)));}
+function mdHtml(s){if(window.marked&&window.DOMPurify)return DOMPurify.sanitize(marked.parse(s,{breaks:true,gfm:true}));return '<pre style="white-space:pre-wrap">'+esc(s)+'</pre>';}
+function chainIds(c,s,a){const cn=norm(c),sn=norm(s),an=norm(a);return{cId:hashId('c|'+cn),sId:hashId('s|'+cn+'|'+sn),aId:hashId('a|'+cn+'|'+sn+'|'+an)};}
+
+/* ---------- الحالة ---------- */
+const S={uid:null,signup:false,profile:{xp:0},comps:[],skills:[],abilities:[],tasks:[],habits:[],projects:[],articles:[],events:[],mode:'auto',taskFilter:'all',artFilter:'all',artSearch:'',artLimit:60,tab:'home',unsubs:[],unsubArt:null,model:localStorage.getItem('lu_model')||'',models:[],authMode:localStorage.getItem('lu_auth')||'',errShown:false,busy:false,lastLevel:null};
+const RANKS=['مبتدئ','مثابر','متقدّم','متقن','خبير','أستاذ','عَلَم'];
+const CAPS={task:[5,25],habit:[5,12],comp:10,bonus:30,article:40,readRatio:0.1};
+const QUOTES=['«العلم صيدٌ والكتابة قيده» — الإمام الشافعي','«قليلٌ دائم خيرٌ من كثيرٍ منقطع»','«من لم يخطط ليومه، خطط غيره له»','«المعرفة لا تُقاس بما قرأت، بل بما فهمت»'];
+const SEED=[
+ ['العبادة','🕌','#c9a45c',[['الذكر',['أذكار الصباح','أذكار المساء']],['الصلاة',['الصلوات الخمس','قيام الليل']]]],
+ ['المعرفة','📚','#7aa2f7',[['التعلم',['القراءة','دراسة منهجية']],['التفكير',['حل المسائل','التحليل']]]],
+ ['العمل والإنتاجية','💼','#4fd1c5',[['إدارة المشاريع',['إنجاز المشاريع','التخطيط']],['الإتقان المهني',['تطوير المهارات','جودة العمل']]]],
+ ['الصحة','🏃','#4ade80',[['اللياقة',['الرياضة','المشي']],['نمط الحياة',['النوم المبكر','التغذية']]]],
+ ['الانضباط الشخصي','🧭','#b48ead',[['تنظيم الذات',['ترتيب المكان','إدارة الوقت']],['الإرادة',['مقاومة التسويف','الالتزام']]]],
+ ['العلاقات الاجتماعية','🤝','#f4a261',[['الأسرة',['بر الوالدين','صلة الرحم']],['التواصل',['الحوار','التعاون']]]],
+ ['المال','💰','#e5c07b',[['الادخار',['ضبط النفقات','الادخار']],['الوعي المالي',['التخطيط المالي','التثقف المالي']]]]
+];
+function lvlInfo(xp){xp=Math.max(0,xp||0);let l=1;while(25*l*(l+3)<=xp)l++;const base=25*(l-1)*(l+2),next=25*l*(l+3);return{l,base,next,pct:(xp-base)/(next-base),rank:RANKS[Math.min(6,Math.floor((l-1)/5))]};}
+function col(n){return collection(db,'users',S.uid,n);}
+function pdoc(){return doc(db,'users',S.uid);}
+function fsErr(e){console.warn(e);if(!S.errShown){S.errShown=true;toast('تعذر الوصول إلى Firestore — تأكد من لصق القواعد (الإعدادات)','err');}}
+
+/* ---------- الدخول ---------- */
+function authError(e){const m={'auth/invalid-credential':'بيانات الدخول غير صحيحة','auth/invalid-email':'بريد غير صالح','auth/email-already-in-use':'البريد مستعمل — سجّل الدخول','auth/weak-password':'كلمة المرور ضعيفة (6 أحرف على الأقل)','auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً','auth/popup-closed-by-user':'أُغلقت نافذة Google','auth/operation-not-allowed':'فعّل مزود الدخول من Firebase Console'};$('#authErr').textContent=m[e.code]||('خطأ: '+(e.code||e.message));}
+async function doAuth(){const em=$('#authEmail').value.trim(),pw=$('#authPass').value;$('#authErr').textContent='';if(!em||!pw){$('#authErr').textContent='أدخل البريد وكلمة المرور';return;}$('#authBtn').disabled=true;try{if(S.signup)await createUserWithEmailAndPassword(auth,em,pw);else await signInWithEmailAndPassword(auth,em,pw);}catch(e){authError(e);}$('#authBtn').disabled=false;}
+async function doGoogle(){try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){authError(e);}}
+async function doReset(){const em=$('#authEmail').value.trim();if(!em){$('#authErr').textContent='أدخل بريدك أولاً';return;}try{await sendPasswordResetEmail(auth,em);toast('أُرسل رابط الاستعادة إلى بريدك','ok');}catch(e){authError(e);}}
+
+/* ---------- الإقلاع ---------- */
+async function boot(user){if(S.uid===user.uid)return;teardown();S.uid=user.uid;$('#authView').style.display='none';$('#appView').style.display='block';$('#userEmail').textContent=user.email||'';await seed();subs();setAgentStatus('idle');schedule();if(!getKey())keyWelcome();}
+function teardown(){S.unsubs.forEach(u=>{try{u();}catch(e){}});S.unsubs=[];if(S.unsubArt){S.unsubArt();S.unsubArt=null;}S.uid=null;S.profile={xp:0};S.comps=[];S.skills=[];S.abilities=[];S.tasks=[];S.habits=[];S.projects=[];S.articles=[];S.events=[];S.errShown=false;S.lastLevel=null;}
+async function seed(){try{const snap=await getDoc(pdoc());if(snap.exists()&&snap.data().seeded)return;const b=writeBatch(db);for(const[cn,icon,color,sks]of SEED){const cId=chainIds(cn,'','').cId;b.set(doc(col('comps'),cId),{name:cn,icon,color,points:0});for(const[sn,abs]of sks){const sId=chainIds(cn,sn,'').sId;b.set(doc(col('skills'),sId),{name:sn,compId:cId,compName:cn,points:0});for(const an of abs){const aId=chainIds(cn,sn,an).aId;b.set(doc(col('abilities'),aId),{name:an,skillId:sId,skillName:sn,compId:cId,compName:cn,points:0});}}}b.set(pdoc(),{xp:0,seeded:true,articleCount:0,eventCount:0,createdAt:serverTimestamp()},{merge:true});await b.commit();toast('🌱 زُرعت شجرة كفاءاتك الأولى — عدّلها كما تشاء','ok');}catch(e){fsErr(e);}}
+function subs(){const map=(n,f)=>S.unsubs.push(onSnapshot(query(col(n),limit(500)),s=>{S[f]=s.docs.map(d=>({id:d.id,...d.data()}));schedule();},fsErr));map('comps','comps');map('skills','skills');map('abilities','abilities');
+ S.unsubs.push(onSnapshot(pdoc(),s=>{const d=s.data()||{};const prev=S.profile.xp;S.profile=d;if(prev!=null&&(d.xp||0)>prev){const a=lvlInfo(prev),b=lvlInfo(d.xp);if(b.l>a.l)toast('🎉 ارتقيت إلى المستوى '+b.l+' — رتبة '+b.rank,'ok');}schedule();},fsErr));
+ const ord=(n,f,lim)=>S.unsubs.push(onSnapshot(query(col(n),orderBy('createdAt','desc'),limit(lim)),s=>{S[f]=s.docs.map(d=>({id:d.id,...d.data()}));schedule();},fsErr));
+ ord('tasks','tasks',300);ord('habits','habits',100);ord('projects','projects',100);
+ S.unsubs.push(onSnapshot(query(col('events'),orderBy('ts','desc'),limit(600)),s=>{S.events=s.docs.map(d=>({id:d.id,...d.data()}));schedule();},fsErr));
+ subArticles();}
+function subArticles(){if(S.unsubArt)S.unsubArt();S.unsubArt=onSnapshot(query(col('articles'),orderBy('createdAt','desc'),limit(S.artLimit)),s=>{S.articles=s.docs.map(d=>({id:d.id,...d.data()}));schedule();},fsErr);}
+
+/* ---------- العرض ---------- */
+let raf=0;
+function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;renderAll();});}
+function renderAll(){renderHeader();renderHome();renderTasks();renderHabits();renderProjects();renderArticles();renderTree();if(S.tab==='stats')renderStats();}
+function renderHeader(){const i=lvlInfo(S.profile.xp||0);$('#lvlChip').textContent='المستوى '+i.l+' · '+i.rank;$('#xpFill').style.width=Math.round(i.pct*100)+'%';$('#xpText').textContent=(i.l>1?(S.profile.xp-i.base):(S.profile.xp||0))+' / '+(i.next-i.base)+' نقطة';}
+function effStreak(h){return(h.lastDay===todayKey()||h.lastDay===todayKey(-1))?(h.streak||0):0;}
+function renderHome(){const h=new Date().getHours();const name=(auth.currentUser&&auth.currentUser.email||'').split('@')[0];$('#greetLine').textContent=(h<12?'صباح الإنجاز':'مساء الإنجاز')+(name?'، '+name:'')+' 🏛️';let hij='';try{hij=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date());}catch(e){}
+ $('#dateLine').textContent=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+(hij?' · '+hij:'');
+ $('#kToday').textContent=S.events.filter(e=>e.d===todayKey()).reduce((a,e)=>a+(e.p||0),0);
+ $('#kOpen').textContent=S.tasks.filter(t=>t.status==='open').length;
+ $('#kStreak').textContent=S.habits.reduce((m,h)=>Math.max(m,h.best||0),0);
+ $('#kPending').textContent=S.articles.filter(a=>a.state==='pending').length;
+ renderFocus();renderActivity();}
+function renderFocus(){const rows=[];const td=todayKey();
+ for(const t of S.tasks)if(t.status==='open'&&t.due&&t.due<=todayKey(1))rows.push({i:'✅',t:t.title,p:t.due<td?'متأخرة':'اليوم/غداً',c:t.due<td?'red':'orange',tab:'tasks'});
+ for(const h of S.habits)if(h.lastDay!==td)rows.push({i:'🔁',t:h.name,p:'عادة اليوم',c:'gold',tab:'habits'});
+ for(const p of S.projects)if(p.status!=='done'&&p.deadline&&dayDiff(p.deadline)<=3)rows.push({i:'📁',t:p.title,p:dayDiff(p.deadline)<0?'فات الموعد':'متبقي '+dayDiff(p.deadline)+' يوم',c:dayDiff(p.deadline)<0?'red':'orange',tab:'projects'});
+ $('#focusList').innerHTML=rows.length?rows.slice(0,9).map(r=>'<div class="item" data-act="go" data-tab="'+r.tab+'" style="cursor:pointer"><span>'+r.i+'</span><span class="t">'+esc(r.t)+'</span><span class="pill '+r.c+'">'+r.p+'</span></div>').join(''):'<div class="empty">يوم صافٍ ✨ — أرسل أهدافك للوكيل في الأعلى</div>';}
+function renderActivity(){const ic={task:'✅',habit:'🔁',project:'📁',knowledge:'📚',manual:'✍️'};$('#activityList').innerHTML=S.events.length?S.events.slice(0,9).map(e=>'<div class="item"><span>'+(ic[e.t]||'✦')+'</span><span class="t" style="font-size:13px">'+esc(e.l)+'</span><span class="pill gold">+'+(e.p||0)+'</span><span class="mut" style="font-size:11px">'+fmtTs(e.ts)+'</span></div>').join(''):'<div class="empty">لا نشاط بعد — ابدأ بأول إنجاز</div>';}
+
+/* ---------- النقاط ---------- */
+function clsOf(r){return{c:String(r.competency||'').trim()||'الانضباط الشخصي',s:String(r.skill||'').trim()||'تنظيم الذات',a:String(r.ability||r.title||'عام').trim()};}
+async function award(cls,pts,label,type){pts=Math.max(1,Math.round(pts));const ids=chainIds(cls.c,cls.s,cls.a);try{const b=writeBatch(db);
+ b.set(doc(col('comps'),ids.cId),{name:cls.c,points:increment(pts)},{merge:true});
+ b.set(doc(col('skills'),ids.sId),{name:cls.s,compId:ids.cId,compName:cls.c,points:increment(pts)},{merge:true});
+ b.set(doc(col('abilities'),ids.aId),{name:cls.a,skillId:ids.sId,skillName:cls.s,compId:ids.cId,compName:cls.c,points:increment(pts)},{merge:true});
+ b.set(pdoc(),{xp:increment(pts),eventCount:increment(1)},{merge:true});
+ await b.commit();
+ await addDoc(col('events'),{t:type,l:label,p:pts,d:todayKey(),ts:serverTimestamp()});
+ toast('<b class="gold">+'+pts+' نقطة</b> · '+esc(label),'ok');
+ pruneCol('events','eventCount',600,'ts');}catch(e){fsErr(e);}}
+async function pruneCol(name,countField,cap,orderField){try{const snap=await getDoc(pdoc());const count=(snap.data()||{})[countField]||0;const excess=count-cap;if(excess<=0)return;const old=await getDocs(query(col(name),orderBy(orderField,'asc'),limit(Math.min(excess,400))));if(!old.size)return;const b=writeBatch(db);old.forEach(d=>b.delete(d.ref));await b.commit();await updateDoc(pdoc(),{[countField]:increment(-old.size)});}catch(e){console.warn('prune',e);}}
+function abilityOptions(sel){return S.abilities.slice().sort((a,b)=>(a.compName+a.name).localeCompare(b.compName+b.name,'ar')).map(a=>'<option value="'+a.id+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+' — '+esc(a.skillName)+' · '+esc(a.compName)+'</option>').join('');}
+function manualPick(title,cb){if(!S.abilities.length){toast('لا توجد قدرات في الشجرة بعد','err');return;}openModal('<h2 class="sec" style="font-size:20px">✍️ تصنيف يدوي</h2><div class="mut" style="font-size:13px;margin-bottom:10px">'+esc(title)+'</div><label class="mut" style="font-size:12.5px">القدرة (تتبعها المهارة والكفاءة تلقائياً)</label><select id="mpAb" style="width:100%;margin-top:6px">'+abilityOptions()+'</select><div class="row" style="margin-top:12px"><label class="mut" style="font-size:12.5px">النقاط</label><input id="mpPts" type="number" min="1" max="40" value="10" style="width:90px"><button id="mpOk" class="btn btn-gold btn-sm">منح النقاط</button></div>');
+ $('#mpOk').onclick=()=>{const a=S.abilities.find(x=>x.id===$('#mpAb').value);if(!a)return;const pts=clamp($('#mpPts').value,1,40);closeModal();cb({c:a.compName,s:a.skillName,a:a.name},pts);};}
+
+/* ---------- المهام ---------- */
+async function addTask(d){try{await addDoc(col('tasks'),{title:d.title,status:d.status||'open',priority:d.priority||'عادية',due:d.due||null,cls:d.cls||null,pts:d.pts||null,awarded:!!d.awarded,createdAt:serverTimestamp(),doneAt:d.status==='done'?serverTimestamp():null});}catch(e){fsErr(e);}}
+async function completeTask(t){if(t.status==='done')return;const ref=doc(col('tasks'),t.id);const u={status:'done',doneAt:serverTimestamp()};
+ if(t.awarded){await updateDoc(ref,u);return;}
+ if(t.cls&&t.pts){await updateDoc(ref,{...u,awarded:true});await award(t.cls,t.pts,'مهمة: '+t.title,'task');return;}
+ try{setAgentStatus('busy');const r=await callGemini('task','أنجزت مهمة: '+t.title);setAgentStatus('ok');const cls=clsOf(r),pts=clamp(r.points,CAPS.task[0],CAPS.task[1]);await updateDoc(ref,{...u,cls,pts,awarded:true});await award(cls,pts,'مهمة: '+t.title,'task');showReply(r);}
+ catch(e){setAgentStatus('err');manualPick('أنجزت: '+t.title,(cls,pts)=>{updateDoc(ref,{...u,cls,pts,awarded:true}).then(()=>award(cls,pts,'مهمة: '+t.title,'task')).catch(fsErr);});}}
+function renderTasks(){let list=S.tasks.slice();if(S.taskFilter==='open')list=list.filter(t=>t.status==='open');if(S.taskFilter==='done')list=list.filter(t=>t.status==='done');
+ $('#tasksList').innerHTML=list.length?list.map(t=>{let due='';if(t.due){const d=dayDiff(t.due);const c=t.status==='done'?'':(d<0?'red':(d<=1?'orange':''));const txt=t.status==='done'?t.due:(d<0?'متأخر '+(-d)+' يوم':(d===0?'اليوم':(d===1?'غداً':t.due)));due='<span class="pill '+c+'">📅 '+txt+'</span>';}
+ const pr=t.priority==='عاجلة'?'<span class="pill red">عاجلة</span>':(t.priority==='مهمة'?'<span class="pill orange">مهمة</span>':'');
+ return '<div class="item'+(t.status==='done'?' done':'')+'"><button class="check'+(t.status==='done'?' on':'')+'" data-act="task-toggle" data-id="'+t.id+'">'+(t.status==='done'?'✓':'')+'</button><span class="t">'+esc(t.title)+'</span>'+pr+due+(t.awarded&&t.pts?'<span class="pill gold">+'+t.pts+'</span>':'')+(t.status==='done'?'<button class="icobtn" data-act="task-reopen" data-id="'+t.id+'" title="إعادة فتح">↩</button>':'')+'<button class="icobtn" data-act="task-del" data-id="'+t.id+'">✕</button></div>';}).join(''):'<div class="empty">لا مهام هنا — أضف مهمة أو أرسلها للوكيل</div>';}
+
+/* ---------- العادات ---------- */
+function habitModal(){if(!S.abilities.length){toast('أضف قدرة في الشجرة أولاً','err');return;}openModal('<h2 class="sec" style="font-size:20px">🔁 عادة جديدة</h2><input id="hName" placeholder="اسم العادة (مثال: أذكار الصباح)" style="width:100%"><label class="mut" style="font-size:12.5px;display:block;margin-top:10px">القدرة التابعة لها</label><select id="hAb" style="width:100%;margin-top:6px">'+abilityOptions()+'</select><div class="row" style="margin-top:12px"><label class="mut" style="font-size:12.5px">نقاط الإنجاز اليومي</label><input id="hPts" type="number" min="5" max="12" value="8" style="width:80px"><button id="hSave" class="btn btn-gold btn-sm">حفظ العادة</button></div>');
+ $('#hSave').onclick=async()=>{const name=$('#hName').value.trim();if(!name){toast('أدخل اسم العادة','err');return;}const a=S.abilities.find(x=>x.id===$('#hAb').value);const pts=clamp($('#hPts').value,5,12);closeModal();await createHabit(name,{c:a.compName,s:a.skillName,a:a.name},pts);};}
+async function createHabit(name,cls,pts){if(S.habits.some(h=>norm(h.name)===norm(name))){toast('العادة موجودة بالفعل');return null;}try{const ref=await addDoc(col('habits'),{name,cls,pts:clamp(pts,5,12),streak:0,best:0,lastDay:'',total:0,createdAt:serverTimestamp()});return{id:ref.id,name,cls,pts,streak:0,best:0,lastDay:'',total:0};}catch(e){fsErr(e);return null;}}
+async function checkHabit(h){const td=todayKey();if(h.lastDay===td){toast('«'+esc(h.name)+'» أُنجزت اليوم بالفعل ✓');return;}const streak=(h.lastDay===todayKey(-1))?(h.streak||0)+1:1;const best=Math.max(h.best||0,streak);try{await updateDoc(doc(col('habits'),h.id),{streak,best,lastDay:td,total:(h.total||0)+1});await award(h.cls,h.pts||8,'عادة: '+h.name,'habit');if(streak>1)toast('🔥 سلسلة '+streak+' أيام متتالية!','ok');}catch(e){fsErr(e);}}
+function renderHabits(){const td=todayKey();$('#habitsList').innerHTML=S.habits.length?S.habits.map(h=>{const done=h.lastDay===td;return '<div class="card"><div class="row"><h3 style="margin:0;flex:1;font-size:19px">'+esc(h.name)+'</h3><button class="icobtn" data-act="habit-del" data-id="'+h.id+'">✕</button></div><div class="mut" style="font-size:11.5px;margin:4px 0 10px">'+esc(h.cls.a)+' ← '+esc(h.cls.s)+' ← '+esc(h.cls.c)+'</div><div class="row" style="margin-bottom:10px"><span class="pill gold">🔥 '+effStreak(h)+'</span><span class="pill">⭐ أفضل '+ (h.best||0)+'</span><span class="pill blue">+'+(h.pts||8)+'/يوم</span></div>'+(done?'<button class="btn btn-sm" disabled style="width:100%">✓ أُنجزت اليوم</button>':'<button class="btn btn-sm btn-gold" style="width:100%" data-act="habit-check" data-id="'+h.id+'">أُنجزت اليوم</button>')+'</div>';}).join(''):'<div class="empty" style="grid-column:1/-1">لا عادات بعد — مثال للوكيل: «قرأت أذكار الصباح» مع زر عادة</div>';}
+
+/* ---------- المشاريع ---------- */
+let pendingCls=null;
+function projModal(pre={}){pendingCls=pre.cls||null;openModal('<h2 class="sec" style="font-size:20px">📁 مشروع جديد</h2><input id="pTitle" placeholder="عنوان المشروع (مثال: وثائق الدفتر العائلي)" style="width:100%" value="'+esc(pre.title||'')+'"><div class="row" style="margin-top:10px"><label class="mut" style="font-size:12.5px">آخر موعد</label><input id="pDue" type="date" value="'+(pre.deadline||'')+'"><button id="pSuggest" class="btn btn-sm">✨ اقتراح المكونات بالوكيل</button></div><label class="mut" style="font-size:12.5px;display:block;margin-top:10px">مكونات المشروع — كل مكوّن في سطر (إدخال يدوي)</label><textarea id="pComps" style="width:100%;height:130px;margin-top:6px" placeholder="عقد الازدياد&#10;النسخة الكاملة للولادة&#10;شهادة السكنى">'+esc(pre.components||'')+'</textarea><div style="margin-top:12px;text-align:end"><button id="pSave" class="btn btn-gold">إنشاء المشروع</button></div>');
+ $('#pSuggest').onclick=async()=>{const t=$('#pTitle').value.trim();if(!t){toast('أدخل العنوان أولاً','err');return;}$('#pSuggest').disabled=true;$('#pSuggest').textContent='…يفكّر';try{const r=await callGemini('project','مشروع: '+t);if(r.components&&r.components.length)$('#pComps').value=r.components.join('\n');if(!$('#pDue').value&&validDue(r.due))$('#pDue').value=r.due;pendingCls=clsOf(r);setAgentStatus('ok');}catch(e){setAgentStatus('err');toast('تعذر الاقتراح — أدخل المكونات يدوياً','err');}$('#pSuggest').disabled=false;$('#pSuggest').textContent='✨ اقتراح المكونات بالوكيل';};
+ $('#pSave').onclick=async()=>{const title=$('#pTitle').value.trim();if(!title){toast('أدخل عنوان المشروع','err');return;}const comps=$('#pComps').value.split('\n').map(s=>s.trim()).filter(Boolean).map((t,i)=>({id:hashId(title+i+t),t,done:false,awarded:false}));if(!comps.length){toast('أدخل مكوّناً واحداً على الأقل','err');return;}const cls=pendingCls||{c:'العمل والإنتاجية',s:'إدارة المشاريع',a:title};const dl=validDue($('#pDue')?$('#pDue').value:'')||pre.deadline||null;closeModal();try{await addDoc(col('projects'),{title,deadline:dl,comps,cls,status:'active',bonusGiven:false,createdAt:serverTimestamp(),doneAt:null});toast('📁 أُنشئ المشروع — بالتوفيق!','ok');}catch(e){fsErr(e);}};}
+async function toggleComp(p,cid){const comps=(p.comps||[]).map(c=>({...c}));const c=comps.find(x=>x.id===cid);if(!c)return;c.done=!c.done;let grant=0;if(c.done&&!c.awarded){c.awarded=true;grant=CAPS.comp;}const all=comps.length&&comps.every(x=>x.done);const u={comps,status:all?'done':'active',doneAt:all?serverTimestamp():null};try{await updateDoc(doc(col('projects'),p.id),u);if(grant)await award(p.cls,grant,'مكوّن: '+c.t,'project');if(all&&!p.bonusGiven){await updateDoc(doc(col('projects'),p.id),{bonusGiven:true});await award(p.cls,CAPS.bonus,'اكتمال مشروع: '+p.title,'project');toast('🏆 اكتمل المشروع كاملاً!','ok');}}catch(e){fsErr(e);}}
+async function addComp(pid,val){const p=S.projects.find(x=>x.id===pid);if(!p||!val.trim())return;const comps=[...(p.comps||[]),{id:hashId(val+Date.now()),t:val.trim(),done:false,awarded:false}];try{await updateDoc(doc(col('projects'),pid),{comps,status:'active'});}catch(e){fsErr(e);}}
+function renderProjects(){$('#projectsList').innerHTML=S.projects.length?S.projects.map(p=>{const comps=p.comps||[];const done=comps.filter(c=>c.done).length;const pct=comps.length?Math.round(done/comps.length*100):0;let glow='',dl='';if(p.deadline){const d=dayDiff(p.deadline);if(p.status!=='done'){glow=d<0?' glow-r':(d<=3?' glow-o':'');}const txt=d<0?'فات الموعد بـ '+(-d)+' يوم':(d===0?'الموعد اليوم!':'متبقي '+d+' يوم');dl='<span class="pill '+(p.status==='done'?'':(d<0?'red':(d<=3?'orange':'')))+'">📅 '+txt+'</span>';}
+ return '<div class="card'+glow+'"><div class="row"><h3 style="margin:0;flex:1;font-size:19px">'+esc(p.title)+'</h3>'+(p.status==='done'?'<span class="pill green">مكتمل ✓</span>':'')+'<button class="icobtn" data-act="proj-del" data-id="'+p.id+'">✕</button></div><div class="row" style="margin:8px 0">'+dl+'<span class="pill gold">'+done+' / '+comps.length+'</span></div><div class="row" style="flex-wrap:nowrap"><div class="bar"><div class="fill" style="width:'+pct+'%"></div></div><b class="gold" style="font-size:13px">'+pct+'%</b></div><div style="margin-top:10px">'+comps.map(c=>'<div class="row" style="margin:5px 0;flex-wrap:nowrap"><button class="check'+(c.done?' on':'')+'" data-act="proj-toggle" data-pid="'+p.id+'" data-cid="'+c.id+'" style="width:22px;height:22px;font-size:11px">'+(c.done?'✓':'')+'</button><span style="font-size:13.5px;'+(c.done?'text-decoration:line-through;color:var(--mut)':'')+'">'+esc(c.t)+'</span></div>').join('')+'</div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="ci" data-pid="'+p.id+'" placeholder="مكوّن إضافي…" style="flex:1;padding:6px 10px;font-size:12.5px"><button class="btn btn-sm" data-act="proj-addcomp" data-pid="'+p.id+'">+</button></div></div>';}).join(''):'<div class="empty" style="grid-column:1/-1">لا مشاريع — جرّب للوكيل: «أريد إكمال وثائق الدفتر العائلي» مع زر مشروع</div>';}
+
+/* ---------- المعارف ---------- */
+async function saveArticle(r){const cls=clsOf(r);const ref=await addDoc(col('articles'),{title:r.title||'مقال جديد',md:r.markdown,minutes:r.minutes||5,cls,quiz:Array.isArray(r.quiz)?r.quiz:[],state:'unread',earned:0,points:CAPS.article,createdAt:serverTimestamp(),readAt:null,understoodAt:null});await updateDoc(pdoc(),{articleCount:increment(1)});pruneCol('articles','articleCount',1000,'createdAt');return ref.id;}
+let RID=null;
+const ART_STATE={unread:['blue','جديد'],pending:['orange','قيد الفهم ⏳'],understood:['green','مستوعب ✓']};
+function readerFooter(a){if(a.state==='unread')return '<button class="btn btn-gold" data-ract="finish">📖 أنهيت القراءة</button>';if(a.state==='pending')return '<button class="btn btn-gold" data-ract="understand">الآن فهمت — اختبار الاستيعاب (+'+(a.points-(a.earned||0))+')</button>';return '<span class="pill green">استوعبت هذا المقال بالكامل ✓</span>';}
+function openReader(id,fb){let a=S.articles.find(x=>x.id===id);if(!a&&fb)a={id,title:fb.title||'مقال جديد',md:fb.markdown,minutes:fb.minutes||5,cls:clsOf(fb),quiz:fb.quiz||[],state:'unread',earned:0,points:CAPS.article,createdAt:null};if(!a)return;RID=id;const st=ART_STATE[a.state]||ART_STATE.unread;
+ openModal('<h2 class="sec" style="font-size:24px;padding-inline-end:34px">'+esc(a.title)+'</h2><div class="row" style="margin-bottom:6px"><span class="pill '+st[0]+'">'+st[1]+'</span><span class="pill">⏱ ~'+(a.minutes||5)+' دقائق</span><span class="pill blue">'+esc(a.cls.a)+' ← '+esc(a.cls.s)+' ← '+esc(a.cls.c)+'</span><span class="pill gold">'+(a.earned||0)+' / '+a.points+' نقطة</span></div><div class="mut" style="font-size:12px;margin-bottom:10px">القراءة دون فهم تمنح 10% فقط، ويبقى المقال «قيد الفهم» حتى تجتاز الاختبار.</div><hr style="border-color:var(--line)"><div class="md">'+mdHtml(a.md)+'</div><hr style="border-color:var(--line)"><div id="quizBox"></div><div class="row" id="rFooter" style="margin-top:14px">'+readerFooter(a)+'<button class="btn btn-sm" data-ract="del" style="margin-inline-start:auto">🗑 حذف المقال</button></div>',true);}
+function renderQuiz(a){const box=$('#quizBox');box.innerHTML='<h3 class="gold" style="font-family:Amiri;font-size:20px;margin:14px 0 4px">🎓 اختبار الاستيعاب — أجب (2 من 3 على الأقل)</h3>'+a.quiz.map((q,i)=>'<div class="quiz-q"><b>'+(i+1)+'. '+esc(q.q)+'</b>'+q.options.map((o,j)=>'<label><input type="radio" name="qq'+i+'" value="'+j+'">'+esc(o)+'</label>').join('')+'</div>').join('')+'<button class="btn btn-gold" data-ract="quiz-submit">تسليم الإجابات</button>';box.scrollIntoView({behavior:'smooth'});}
+async function markPending(a){if(a.state!=='unread'){toast('المقال قيد الفهم بالفعل ⏳');closeModal();return;}const p=Math.round(a.points*CAPS.readRatio);try{await updateDoc(doc(col('articles'),a.id),{state:'pending',earned:p,readAt:serverTimestamp()});closeModal();await award(a.cls,p,'قراءة دون فهم: '+a.title,'knowledge');toast('⏳ بقي المقال في قائمة الانتظار حتى تفهمه','');}catch(e){fsErr(e);}}
+async function markUnderstood(a){const rem=a.points-(a.earned||0);try{await updateDoc(doc(col('articles'),a.id),{state:'understood',earned:a.points,understoodAt:serverTimestamp()});closeModal();if(rem>0)await award(a.cls,rem,'استيعاب: '+a.title,'knowledge');toast('🎓 أحسنت! استوعبت المقال بالكامل','ok');}catch(e){fsErr(e);}}
+async function readerAction(act){const a=S.articles.find(x=>x.id===RID);if(!a)return;
+ if(act==='finish'){$('#rFooter').innerHTML='<button class="btn btn-gold" data-ract="understand">فهمت ✅ — اختبار قصير (+'+a.points+')</button><button class="btn" data-ract="pending">قرأت دون فهم (+'+Math.round(a.points*CAPS.readRatio)+' فقط)</button><button class="btn btn-sm" data-ract="del" style="margin-inline-start:auto">🗑 حذف</button>';}
+ else if(act==='understand'){if(a.quiz&&a.quiz.length)renderQuiz(a);else await markUnderstood(a);}
+ else if(act==='pending')await markPending(a);
+ else if(act==='quiz-submit'){let score=0,answered=0;a.quiz.forEach((q,i)=>{const c=document.querySelector('input[name="qq'+i+'"]:checked');if(c){answered++;if(Number(c.value)===Number(q.correct))score++;}});if(answered<a.quiz.length){toast('أجب عن كل الأسئلة أولاً','err');return;}if(score>=Math.min(2,a.quiz.length))await markUnderstood(a);else{toast('نتيجتك '+score+'/'+a.quiz.length+' — راجع المقال وحاول مجدداً','err');if(!(a.earned>0))await markPending(a);}}
+ else if(act==='del'){if(!confirm('حذف المقال نهائياً؟'))return;try{await deleteDoc(doc(col('articles'),a.id));await updateDoc(pdoc(),{articleCount:increment(-1)});closeModal();toast('حُذف المقال');}catch(e){fsErr(e);}}}
+function renderArticles(){const q=norm(S.artSearch);let list=S.articles.filter(a=>(S.artFilter==='all'||a.state===S.artFilter)&&(!q||norm(a.title).includes(q)));
+ $('#artCount').innerHTML='· المحفوظ: <b class="gold">'+(S.profile.articleCount||S.articles.length)+'</b>';
+ $('#articlesList').innerHTML=list.length?list.map(a=>{const st=ART_STATE[a.state]||ART_STATE.unread;return '<div class="item"><span>📚</span><div class="t"><div style="font-size:14.5px">'+esc(a.title)+'</div><div class="mut" style="font-size:11.5px">⏱ ~'+(a.minutes||5)+' د · '+esc(a.cls.a)+' · '+fmtTs(a.createdAt)+'</div></div><span class="pill '+st[0]+'">'+st[1]+'</span><span class="pill gold">'+(a.earned||0)+'/'+a.points+'</span><button class="btn btn-sm" data-act="art-open" data-id="'+a.id+'">قراءة</button><button class="icobtn" data-act="art-del" data-id="'+a.id+'">✕</button></div>';}).join(''):'<div class="empty">لا مقالات هنا — اطلب من الوكيل: «علمني كيفية حل معادلة من الدرجة الثانية»</div>';
+ $('#moreArtBtn').style.display=(S.artLimit<1000&&S.articles.length>=S.artLimit)?'inline-block':'none';}
+
+/* ---------- شجرة الكفاءات ---------- */
+const openComps=new Set();
+function renderTree(){const comps=S.comps.slice().sort((a,b)=>(b.points||0)-(a.points||0));const max=Math.max(1,...comps.map(c=>c.points||0));
+ $('#treeList').innerHTML=comps.length?comps.map(c=>{const sks=S.skills.filter(s=>s.compId===c.id);return '<div class="card tree-c'+(openComps.has(c.id)?' open':'')+'"><div class="tree-head" data-act="tree-toggle" data-id="'+c.id+'"><span style="font-size:22px">'+(c.icon||'🧩')+'</span><h3 style="margin:0;flex:1;font-size:20px;color:'+(c.color||'#e6c887')+'">'+esc(c.name)+'</h3><span class="pill gold">'+(c.points||0)+' نقطة</span><div class="bar" style="max-width:160px"><div class="fill" style="width:'+Math.round((c.points||0)/max*100)+'%"></div></div><span class="mut">▾</span></div><div class="tree-body">'+(sks.length?sks.map(s=>{const abs=S.abilities.filter(a=>a.skillId===s.id);return '<div class="skill-row"><div class="row"><b style="font-size:14px;flex:1">🎯 '+esc(s.name)+'</b><span class="pill">'+(s.points||0)+'</span></div><div>'+(abs.length?abs.map(a=>'<span class="ab-chip">'+esc(a.name)+' <b class="gold">'+(a.points||0)+'</b><button data-act="ab-plus" data-id="'+a.id+'" title="منح نقاط يدوي">＋</button></span>').join(''):'<span class="mut" style="font-size:12px">لا قدرات بعد</span>')+'</div></div>';}).join(''):'<div class="mut" style="font-size:13px">لا مهارات — أضف من زر «إضافة عقدة»</div>')+'</div></div>';}).join(''):'<div class="empty">الشجرة فارغة</div>';}
+function nodeModal(){openModal('<h2 class="sec" style="font-size:20px">🌳 إضافة عقدة</h2><div class="row"><select id="nType"><option value="c">كفاءة</option><option value="s">مهارة</option><option value="a">قدرة</option></select><input id="nName" placeholder="الاسم…" style="flex:1;min-width:160px"></div><select id="nComp" style="width:100%;margin-top:10px;display:none">'+S.comps.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select><select id="nSkill" style="width:100%;margin-top:10px;display:none">'+S.skills.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' · '+esc(s.compName)+'</option>').join('')+'</select><div style="margin-top:14px;text-align:end"><button id="nSave" class="btn btn-gold btn-sm">إضافة</button></div>');
+ const upd=()=>{const t=$('#nType').value;$('#nComp').style.display=t!=='c'?'block':'none';$('#nSkill').style.display=t==='a'?'block':'none';};$('#nType').onchange=upd;upd();
+ $('#nSave').onclick=async()=>{const t=$('#nType').value,name=$('#nName').value.trim();if(!name){toast('أدخل الاسم','err');return;}try{if(t==='c'){await setDoc(doc(col('comps'),chainIds(name,'','').cId),{name,icon:'🧩',color:'#8d97ad',points:0},{merge:true});}else if(t==='s'){const c=S.comps.find(x=>x.id===$('#nComp').value);if(!c)return;await setDoc(doc(col('skills'),chainIds(c.name,name,'').sId),{name,compId:c.id,compName:c.name,points:0},{merge:true});}else{const s=S.skills.find(x=>x.id===$('#nSkill').value);if(!s)return;await setDoc(doc(col('abilities'),chainIds(s.compName,s.name,name).aId),{name,skillId:s.id,skillName:s.name,compId:s.compId,compName:s.compName,points:0},{merge:true});}closeModal();toast('أُضيفت العقدة 🌱','ok');}catch(e){fsErr(e);}};}
+
+/* ---------- الإحصائيات ---------- */
+let chDays=null,chComps=null;
+function renderStats(){$('#sWeek').textContent=S.events.filter(e=>e.d>=todayKey(-6)).reduce((a,e)=>a+(e.p||0),0);$('#sTotal').textContent=S.profile.xp||0;$('#sTasks').textContent=S.tasks.filter(t=>t.status==='done').length;$('#sArts').textContent=S.articles.filter(a=>a.state==='understood').length;
+ const days=[],vals=[];for(let i=13;i>=0;i--){const k=todayKey(-i);days.push(k.slice(5).replace('-','/'));vals.push(S.events.filter(e=>e.d===k).reduce((a,e)=>a+(e.p||0),0));}
+ const tops=S.abilities.filter(a=>(a.points||0)>0).sort((a,b)=>b.points-a.points).slice(0,6);const mx=Math.max(1,...tops.map(a=>a.points));
+ $('#topAbilities').innerHTML=tops.length?tops.map(a=>'<div class="stat-bar"><span class="nm">'+esc(a.name)+'</span><div class="bar"><div class="fill" style="width:'+Math.round(a.points/mx*100)+'%"></div></div><b class="gold">'+a.points+'</b><span class="mut" style="font-size:11px">'+esc(a.compName)+'</span></div>').join(''):'<div class="empty">أنجز شيئاً لتظهر قدراتك هنا</div>';
+ if(!window.Chart)return;
+ if(chDays)chDays.destroy();chDays=new Chart($('#chartDays'),{type:'line',data:{labels:days,datasets:[{data:vals,borderColor:'#c9a45c',backgroundColor:'rgba(201,164,92,.15)',fill:true,tension:.35,pointRadius:3,pointBackgroundColor:'#e6c887'}]},options:{plugins:{legend:{display:false},tooltip:{rtl:true}},scales:{x:{ticks:{color:'#8d97ad'},grid:{color:'rgba(38,50,77,.5)'}},y:{beginAtZero:true,ticks:{color:'#8d97ad'},grid:{color:'rgba(38,50,77,.5)'}}}}});
+ const cs=S.comps.filter(c=>(c.points||0)>0).sort((a,b)=>b.points-a.points);
+ if(chComps)chComps.destroy();chComps=new Chart($('#chartComps'),{type:'doughnut',data:{labels:cs.map(c=>c.name),datasets:[{data:cs.map(c=>c.points),backgroundColor:cs.map(c=>c.color||'#8d97ad'),borderColor:'#131b2b',borderWidth:2}]},options:{plugins:{legend:{position:'bottom',rtl:true,labels:{color:'#e9e4d6',font:{family:'IBM Plex Sans Arabic',size:11},padding:10}},tooltip:{rtl:true}}}});}
+
+/* ---------- وكيل Gemini (المفتاح من المتصفح فقط — لا مفتاح في الكود) ---------- */
+function getKey(){return (localStorage.getItem('lu_key')||'').trim();}
+function keyWelcome(){openModal('<h2 class="sec" style="font-size:20px">🔑 مفتاح Gemini</h2><div class="mut" style="font-size:13px;line-height:2;margin-bottom:10px">لا يوجد مفتاح داخل الكود (حتى يقبله GitHub). الصق مفتاحك من <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--gold2)">Google AI Studio</a> — يُحفظ على هذا الجهاز فقط، ويمكنك العمل يدوياً بدونه.</div><input id="kwKey" type="password" placeholder="AQ.… أو AIza…" style="width:100%"><div class="row" style="margin-top:12px;justify-content:flex-end"><button id="kwLater" class="btn btn-sm">لاحقاً — وضع يدوي</button><button id="kwSave" class="btn btn-gold btn-sm">حفظ المفتاح</button></div>');
+ $('#kwSave').onclick=()=>{const v=$('#kwKey').value.trim();if(!v){toast('الصق المفتاح أولاً','err');return;}localStorage.setItem('lu_key',v);S.authMode='';localStorage.removeItem('lu_auth');$('#keyInput').value=v;closeModal();setAgentStatus('idle');toast('حُفظ المفتاح على هذا الجهاز ✓ جرّب زر «اختبار» في الإعدادات','ok');};
+ $('#kwLater').onclick=closeModal;}
+const PRIORITY=['gemini-4-hydrogen','gemini-flash-latest','gemini-3.6-flash','gemini-3.8-flash','gemini-3.5-flash-lite','gemini-4-argon','gemini-3.1-flash-lite','gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-4-neon','gemini-4-carbon','gemini-3.1-pro-preview','gemini-3-flash-preview'];
+const BADMODEL=/tts|live|image|embedding|transcribe|robotics|omni|genie|lyria|imagen|banana|research|antigravity|decision|computer|aqa/i;
+const SCHEMA={type:'OBJECT',required:['intent','reply'],properties:{intent:{type:'STRING',enum:['task_add','task_done','habit_add','habit_done','project','knowledge','chat']},reply:{type:'STRING'},title:{type:'STRING'},due:{type:'STRING',nullable:true},priority:{type:'STRING',enum:['عادية','مهمة','عاجلة']},competency:{type:'STRING'},skill:{type:'STRING'},ability:{type:'STRING'},points:{type:'INTEGER'},components:{type:'ARRAY',items:{type:'STRING'}},markdown:{type:'STRING'},minutes:{type:'INTEGER'},quiz:{type:'ARRAY',items:{type:'OBJECT',required:['q','options','correct'],properties:{q:{type:'STRING'},options:{type:'ARRAY',items:{type:'STRING'}},correct:{type:'INTEGER'}}}}}};
+function setAgentStatus(st){const d=$('#agentDot');d.className='dot'+(st==='ok'?' ok':(st==='err'?' err':''));$('#agentModel').textContent=st==='ok'?('الوكيل: '+S.model+' · متصل'):(st==='busy'?'الوكيل يفكّر…':(st==='err'?'الوكيل: تعذر الاتصال — راجع الإعدادات':'الوكيل: '+(getKey()?(S.model||'اكتشاف تلقائي عند أول إرسال'):'بانتظار المفتاح — الإعدادات 🔑')));}
+function treeCtx(){return S.comps.map(c=>{const sk=S.skills.filter(s=>s.compId===c.id).map(s=>{const ab=S.abilities.filter(a=>a.skillId===s.id).map(a=>a.name).join('،');return s.name+(ab?'('+ab+')':'');}).join('؛');return c.name+':'+sk;}).join(' | ').slice(0,1800);}
+function buildSys(mode){let s='أنت وكيل LevelUp لمدير حياة شخصية عربية. الهرمية: الكفاءة تضم المهارات والمهارة تضم القدرات، وكل إنجاز يصنف في قدرة ثم مهارة ثم كفاءة. أعد استخدام أسماء الشجرة الحالية متى أمكن ولا تنشئ اسماً جديداً إلا عند الحاجة (كلمة إلى ثلاث كلمات). النقاط معتدلة: المهام 5-25 حسب الجهد والعادات 5-12. تاريخ اليوم: '+todayKey()+'. شجرة المستخدم: '+treeCtx()+'. أجب دائما بJSON مطابق للمخطط، وحقل reply جملة عربية قصيرة ودودة. ';
+ if(mode==='task')s+='المستخدم يتحدث عن مهمة: إن ذكر إنجازها فأعد task_done وإلا task_add. استخرج due بصيغة YYYY-MM-DD بالنسبة لتاريخ اليوم إن ذكر موعدا وإلا null.';
+ else if(mode==='habit')s+='المستخدم يتحدث عن عادة يومية: إن ذكر أداءها اليوم فأعد habit_done وإلا habit_add. اجعل ability اسم العادة نفسها غالبا (مثل: أذكار الصباح) وskill مثل الذكر وcompetency مثل العبادة.';
+ else if(mode==='project')s+='أعد intent=project مع title واضح، واقترح components واقعية قصيرة (3-7)، وdue إن ذكر موعدا وإلا null.';
+ else if(mode==='knowledge')s+='أعد intent=knowledge: اكتب في markdown مقالاً تعليمياً مفصلاً بالعربية الفصحى المبسطة بين 900 و1200 كلمة (نحو 5 دقائق قراءة) بعناوين فرعية وأمثلة محلولة وجدول عند الحاجة واختم بخلاصة. ضع title وminutes=5 وصنفه في القدرة والمهارة والكفاءة الأنسب، وأرفق quiz من 3 أسئلة اختيار من متعدد تقيس الفهم لا الحفظ، لكل سؤال 4 خيارات وcorrect فهرس الصحيح (0-3).';
+ else s+='حلل نية المستخدم: إنجاز مهمة task_done أو إضافة مهمة task_add أو أداء عادة habit_done أو إضافة عادة habit_add أو مشروع project أو طلب تعلم knowledge (علمني/اشرح/كيف) أو محادثة chat. استخرج due إن ذكر موعدا.';
+ return s;}
+async function gFetch(path,body){const key=getKey();if(!key){const e=new Error('NOKEY');e.code='NOKEY';throw e;}
+ let modes=[...new Set(S.authMode?[S.authMode,'header','bearer','query']:['header','bearer','query'])];let last;
+ for(const m of modes){let url='https://generativelanguage.googleapis.com/v1beta/'+path;const h={'Content-Type':'application/json'};
+  if(m==='header')h['x-goog-api-key']=key;else if(m==='bearer')h['Authorization']='Bearer '+key;else url+=(path.includes('?')?'&':'?')+'key='+encodeURIComponent(key);
+  let r;try{r=await fetch(url,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});}catch(e){last=new Error('شبكة: '+e.message);last.status=0;continue;}
+  if(r.ok){S.authMode=m;localStorage.setItem('lu_auth',m);return await r.json();}
+  const txt=await r.text();last=new Error(r.status+' '+txt.slice(0,160));last.status=r.status;
+  const authIssue=/API_KEY_INVALID|API key not valid|ACCESS_TOKEN_TYPE_UNSUPPORTED|PERMISSION_DENIED|UNAUTHENTICATED/i.test(txt);
+  if(!((r.status===400||r.status===401||r.status===403)&&authIssue))break;}
+ throw last;}
+async function discover(){const j=await gFetch('models?pageSize=200');const list=(j.models||[]).filter(m=>/^models\/gemini/i.test(m.name)&&(m.supportedGenerationMethods||[]).includes('generateContent')&&!BADMODEL.test(m.name)).map(m=>m.name.replace('models/',''));
+ list.sort((a,b)=>{const ia=PRIORITY.indexOf(a),ib=PRIORITY.indexOf(b);return((ia<0?99:ia)-(ib<0?99:ib))||a.localeCompare(b);});
+ S.models=list;if(!S.model||!list.includes(S.model)){S.model=list[0]||'gemini-flash-latest';localStorage.setItem('lu_model',S.model);}
+ fillModelSelect();return list;}
+function fillModelSelect(){const ms=[...new Set([S.model,...S.models])].filter(Boolean);$('#modelSelect').innerHTML='<option value="">— اكتشاف تلقائي —</option>'+ms.map(m=>'<option'+(m===S.model?' selected':'')+'>'+esc(m)+'</option>').join('');}
+async function callGemini(mode,text){if(!S.models.length){try{await discover();}catch(e){if(e.code==='NOKEY'||e.status===401||e.status===403)throw e;}}
+ const chain=[...new Set([S.model,...S.models,'gemini-flash-latest','gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash-lite'])].filter(Boolean).slice(0,6);
+ const payload={systemInstruction:{parts:[{text:buildSys(mode)}]},contents:[{role:'user',parts:[{text:text}]}],generationConfig:{temperature:0.4,responseMimeType:'application/json',responseSchema:SCHEMA,maxOutputTokens:mode==='knowledge'?16384:8192}};
+ let last;for(const m of chain){try{const j=await gFetch('models/'+m+':generateContent',payload);const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];const raw=parts.map(p=>p.text||'').join('');const obj=JSON.parse(raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim());S.model=m;localStorage.setItem('lu_model',m);setAgentStatus('ok');return obj;}catch(e){last=e;if(e.code==='NOKEY'||e.status===401||e.status===403)throw e;}}
+ throw last||new Error('فشل الاتصال بالوكيل');}
+
+/* ---------- الوكيل: الإرسال والتوجيه ---------- */
+function showReply(r){const el=$('#agentReply');el.style.display='block';el.innerHTML='<b class="gold">✦ الوكيل:</b> '+esc(r.reply||'تم')+(r.competency?' <span class="pill blue">'+esc(r.ability||'—')+' ← '+esc(r.skill||'—')+' ← '+esc(r.competency)+'</span>':'');}
+let genTimer=null,qi=0;
+function showGen(on){$('#genOverlay').classList.toggle('on',on);if(genTimer){clearInterval(genTimer);genTimer=null;}if(on){$('#genQuote').textContent=QUOTES[qi++%QUOTES.length];genTimer=setInterval(()=>{$('#genQuote').textContent=QUOTES[qi++%QUOTES.length];},4200);}}
+async function agentSend(){const inp=$('#agentInput');const text=inp.value.trim();if(!text||S.busy)return;S.busy=true;$('#agentSend').disabled=true;$('#agentSend').textContent='…يفكّر';setAgentStatus('busy');if(S.mode==='knowledge')showGen(true);
+ try{const r=await callGemini(S.mode,text);inp.value='';await route(r,text);}catch(e){setAgentStatus('err');agentFail(e,text);}
+ showGen(false);S.busy=false;$('#agentSend').disabled=false;$('#agentSend').textContent='إرسال ✦';}
+async function route(r,raw){showReply(r);
+ if(r.intent==='task_add'){await addTask({title:r.title||raw,due:validDue(r.due),priority:r.priority||'عادية',cls:clsOf(r),pts:clamp(r.points,CAPS.task[0],CAPS.task[1])});toast('أُضيفت المهمة ✅','ok');switchTab('tasks');}
+ else if(r.intent==='task_done'){const cls=clsOf(r),pts=clamp(r.points,CAPS.task[0],CAPS.task[1]),title=r.title||raw;await addTask({title,status:'done',cls,pts,awarded:true});await award(cls,pts,'مهمة: '+title,'task');switchTab('tasks');}
+ else if(r.intent==='habit_add'){const h=await createHabit(r.title||raw,clsOf(r),clamp(r.points,CAPS.habit[0],CAPS.habit[1]));if(h)toast('أُضيفت العادة 🔁','ok');switchTab('habits');}
+ else if(r.intent==='habit_done'){const name=r.title||raw;let h=S.habits.find(x=>norm(x.name)===norm(name));if(!h)h=await createHabit(name,clsOf(r),clamp(r.points,CAPS.habit[0],CAPS.habit[1]));if(h)await checkHabit(h);switchTab('habits');}
+ else if(r.intent==='project'){projModal({title:r.title||raw,deadline:validDue(r.due),components:(r.components||[]).join('\n'),cls:clsOf(r)});}
+ else if(r.intent==='knowledge'){if(!r.markdown){toast('لم يصل المقال — حاول مجدداً','err');return;}const id=await saveArticle(r);switchTab('knowledge');openReader(id,r);}}
+function agentFail(e,text){if(e.code==='NOKEY'){keyWelcome();}else if(e.status===401||e.status===403)toast('المفتاح مرفوض — راجعه في الإعدادات (مفاتيح AQ مدعومة)','err');else toast('تعذر اتصال الوكيل: '+esc(String(e.message||e).slice(0,90)),'err');
+ showReply({reply:'تعذر الاتصال بالوكيل — يمكنك المتابعة يدوياً.'});
+ if(S.mode==='task'||S.mode==='habit'){const md=S.mode;manualPick(text,(cls,pts)=>{if(md==='habit')createHabit(text,cls,clamp(pts,5,12)).then(h=>{if(h)checkHabit(h);});else addTask({title:text,status:'done',cls,pts:clamp(pts,5,25),awarded:true}).then(()=>award(cls,clamp(pts,5,25),'مهمة: '+text,'task'));});}
+ else if(S.mode==='project')projModal({title:text});}
+
+/* ---------- التنقل والربط ---------- */
+function switchTab(name){S.tab=name;$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));$$('section.tp').forEach(s=>s.classList.toggle('on',s.id==='tab-'+name));if(name==='stats')renderStats();}
+const PLACEHOLDERS={auto:'اكتب للوكيل… مثال: أنجزت ترتيب مكتبي هذا الصباح',task:'مثال: أنجزت مراجعة تقرير العمل / أضف مهمة تجديد الجواز الأسبوع القادم',habit:'مثال: قرأت أذكار الصباح / أريد عادة مشي يومية',project:'مثال: أريد إكمال وثائق الدفتر العائلي قبل نهاية الشهر',knowledge:'مثال: علمني كيفية حل معادلة من الدرجة الثانية'};
+function dispatch(el){const act=el.dataset.act,id=el.dataset.id;
+ if(act==='go')switchTab(el.dataset.tab);
+ else if(act==='task-toggle'){const t=S.tasks.find(x=>x.id===id);if(t&&t.status!=='done')completeTask(t);}
+ else if(act==='task-reopen')updateDoc(doc(col('tasks'),id),{status:'open'}).catch(fsErr);
+ else if(act==='task-del'){if(confirm('حذف المهمة؟'))deleteDoc(doc(col('tasks'),id)).catch(fsErr);}
+ else if(act==='habit-check'){const h=S.habits.find(x=>x.id===id);if(h)checkHabit(h);}
+ else if(act==='habit-del'){if(confirm('حذف العادة وسلسلتها؟'))deleteDoc(doc(col('habits'),id)).catch(fsErr);}
+ else if(act==='proj-toggle'){const p=S.projects.find(x=>x.id===el.dataset.pid);if(p)toggleComp(p,el.dataset.cid);}
+ else if(act==='proj-addcomp'){const inp=document.querySelector('.ci[data-pid="'+el.dataset.pid+'"]');if(inp&&inp.value.trim()){addComp(el.dataset.pid,inp.value);inp.value='';}}
+ else if(act==='proj-del'){if(confirm('حذف المشروع ومكوناته؟'))deleteDoc(doc(col('projects'),id)).catch(fsErr);}
+ else if(act==='art-open')openReader(id);
+ else if(act==='art-del'){if(confirm('حذف المقال نهائياً؟')){deleteDoc(doc(col('articles'),id)).then(()=>updateDoc(pdoc(),{articleCount:increment(-1)})).catch(fsErr);}}
+ else if(act==='tree-toggle'){if(openComps.has(id))openComps.delete(id);else openComps.add(id);renderTree();}
+ else if(act==='ab-plus'){const a=S.abilities.find(x=>x.id===id);if(a){manualPick('منح نقاط يدوي: '+a.name,(cls,pts)=>award(cls,pts,'يدوي: '+a.name,'manual'));const sel=$('#mpAb');if(sel)sel.value=a.id;}}}
+function bindUI(){
+ $('#authBtn').onclick=doAuth;$('#authPass').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth();});
+ $('#authToggle').onclick=()=>{S.signup=!S.signup;$('#authTitle').textContent=S.signup?'إنشاء حساب':'تسجيل الدخول';$('#authBtn').textContent=S.signup?'إنشاء الحساب':'دخول';$('#authToggle').textContent=S.signup?'لديك حساب؟ سجّل الدخول':'ليس لديك حساب؟ أنشئ حساباً';};
+ $('#authGoogle').onclick=doGoogle;$('#authReset').onclick=doReset;
+ $('#logoutBtn').onclick=()=>signOut(auth);
+ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)switchTab(b.dataset.tab);});
+ $('#modeChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;S.mode=c.dataset.mode;$$('#modeChips .chip').forEach(x=>x.classList.toggle('on',x===c));$('#agentInput').placeholder=PLACEHOLDERS[S.mode]||'';});
+ $('#agentSend').onclick=agentSend;
+ $('#agentInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();agentSend();}});
+ $('#taskAddBtn').onclick=async()=>{const t=$('#taskTitle').value.trim();if(!t){toast('أدخل عنوان المهمة','err');return;}await addTask({title:t,due:validDue($('#taskDue').value),priority:$('#taskPriority').value});$('#taskTitle').value='';$('#taskDue').value='';toast('أُضيفت المهمة ✅','ok');};
+ $('#taskFilters').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;S.taskFilter=c.dataset.f;$$('#taskFilters .chip').forEach(x=>x.classList.toggle('on',x===c));renderTasks();});
+ $('#habitNewBtn').onclick=habitModal;$('#projNewBtn').onclick=()=>projModal();$('#nodeNewBtn').onclick=nodeModal;
+ $('#moreArtBtn').onclick=()=>{S.artLimit=Math.min(1000,S.artLimit+150);subArticles();};
+ $('#artFilters').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;S.artFilter=c.dataset.f;$$('#artFilters .chip').forEach(x=>x.classList.toggle('on',x===c));renderArticles();});
+ $('#artSearch').addEventListener('input',()=>{S.artSearch=$('#artSearch').value;renderArticles();});
+ $('#keySave').onclick=()=>{const v=$('#keyInput').value.trim();if(v)localStorage.setItem('lu_key',v);else localStorage.removeItem('lu_key');S.authMode='';localStorage.removeItem('lu_auth');setAgentStatus('idle');toast(v?'حُفظ المفتاح على هذا الجهاز':'حُذف المفتاح من الجهاز','ok');};
+ $('#modelSelect').onchange=()=>{S.model=$('#modelSelect').value;localStorage.setItem('lu_model',S.model);setAgentStatus('idle');};
+ $('#discoverBtn').onclick=async()=>{$('#discoverBtn').disabled=true;try{const l=await discover();setAgentStatus('ok');$('#gemStatus').textContent='اكتُشف '+l.length+' نموذجاً صالحاً — المختار: '+S.model;toast('تم اكتشاف '+l.length+' نموذجاً ✓','ok');}catch(e){setAgentStatus('err');if(e.code==='NOKEY')keyWelcome();else toast('فشل الاكتشاف: '+esc(String(e.message||e).slice(0,90)),'err');}$('#discoverBtn').disabled=false;};
+ $('#testBtn').onclick=async()=>{$('#testBtn').disabled=true;setAgentStatus('busy');try{await callGemini('chat','اختبار اتصال: أجب بجملة عربية قصيرة');$('#gemStatus').textContent='النموذج '+S.model+' يعمل ✓';toast('الوكيل متصل ✓ ('+S.model+')','ok');}catch(e){setAgentStatus('err');if(e.code==='NOKEY')keyWelcome();else $('#gemStatus').textContent='فشل الاختبار: '+String(e.message||e).slice(0,120);}$('#testBtn').disabled=false;};
+ $('#exportBtn').onclick=()=>{const data={exportedAt:new Date().toISOString(),profile:S.profile,competencies:S.comps,skills:S.skills,abilities:S.abilities,tasks:S.tasks,habits:S.habits,projects:S.projects,articles:S.articles,events:S.events};const b=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='levelup-export-'+todayKey()+'.json';a.click();URL.revokeObjectURL(a.href);toast('صُدّرت بياناتك ⬇️','ok');};
+ $('#copyRules').onclick=()=>{navigator.clipboard.writeText($('#rulesPre').textContent).then(()=>toast('نُسخت القواعد ✓','ok'));};
+ $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)dispatch(el);const rb=e.target.closest('[data-ract]');if(rb)readerAction(rb.dataset.ract);});}
+
+/* ---------- البداية ---------- */
+bindUI();
+$('#keyInput').value=localStorage.getItem('lu_key')||'';
+fillModelSelect();
+onAuthStateChanged(auth,u=>{if(u)boot(u);else{teardown();$('#appView').style.display='none';$('#authView').style.display='flex';}});
+</script>
+</body>
+</html>
