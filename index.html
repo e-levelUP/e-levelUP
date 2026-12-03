@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LevelUp 1.0.1 — النهوض بالحياة</title>
+<title>LevelUp 1.0.2 — النهوض بالحياة</title>
 
 <!-- الخطوط -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -183,13 +183,15 @@ section.view.on{display:block}
   <div class="logo">
     <div class="crest">🜲</div>
     <h1 style="color:var(--gold2)">LevelUp</h1>
-    <p class="tagline">النسخة التأسيسية 1.0.1 — منصة النهوض بالحياة</p>
+    <p class="tagline">النسخة التأسيسية 1.0.2 — منصة النهوض بالحياة</p>
   </div>
   <div class="field"><input id="email" type="email" placeholder="البريد الإلكتروني"></div>
   <div class="field"><input id="pass" type="password" placeholder="كلمة المرور"></div>
   <div class="err" id="authErr"></div>
   <button class="btn-gold" id="btnLogin">دخول</button>
   <button class="btn-ghost" id="btnSignup">إنشاء حساب جديد</button>
+  <button class="btn-ghost" id="btnReset">نسيت كلمة المرور؟ أرسل رابط الاستعادة</button>
+  <p class="tagline" style="margin-top:14px">الحسابات تُدار عبر Firebase Authentication — كلمة المرور 6 أحرف على الأقل.</p>
 </div>
 
 <!-- ============ التطبيق ============ -->
@@ -384,10 +386,32 @@ function award(points, type, label){
 }
 
 /* ---------- المصادقة ---------- */
-$('btnLogin').onclick = ()=> auth.signInWithEmailAndPassword($('email').value.trim(), $('pass').value)
-  .catch(e=>$('authErr').textContent = 'خطأ: '+(e.code==='auth/invalid-credential'?'بيانات غير صحيحة':e.message));
-$('btnSignup').onclick = ()=> auth.createUserWithEmailAndPassword($('email').value.trim(), $('pass').value)
-  .catch(e=>$('authErr').textContent = 'خطأ: '+e.message);
+const AUTH_MSG = {
+  'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة. إن نسيتها استخدم «نسيت كلمة المرور» بالأسفل.',
+  'auth/wrong-password':'كلمة المرور غير صحيحة.',
+  'auth/user-not-found':'لا يوجد حساب بهذا البريد — أنشئ حساباً جديداً أولاً.',
+  'auth/email-already-in-use':'هذا البريد مسجّل مسبقاً — ادخل مباشرة أو استعد كلمة المرور.',
+  'auth/weak-password':'كلمة المرور ضعيفة: 6 أحرف على الأقل.',
+  'auth/invalid-email':'صيغة البريد الإلكتروني غير صحيحة.',
+  'auth/operation-not-allowed':'فعّل Email/Password في: Firebase Console → Authentication → Sign-in method.',
+  'auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.',
+  'auth/network-request-failed':'تعذر الاتصال بالشبكة — تحقق من الإنترنت.'
+};
+function authErr(e){
+  $('authErr').textContent = AUTH_MSG[e.code] || 'خطأ: '+e.message;
+  console.error('[LevelUp auth]', e.code, e.message);   // للتفاصيل الكاملة في F12
+}
+$('btnLogin').onclick = ()=>{ $('authErr').textContent='';
+  auth.signInWithEmailAndPassword($('email').value.trim(), $('pass').value).catch(authErr); };
+$('btnSignup').onclick = ()=>{ $('authErr').textContent='';
+  auth.createUserWithEmailAndPassword($('email').value.trim(), $('pass').value).catch(authErr); };
+$('btnReset').onclick = ()=>{
+  const em = $('email').value.trim();
+  if(!em){ $('authErr').textContent='اكتب بريدك أولاً في خانة البريد.'; return; }
+  auth.sendPasswordResetEmail(em)
+    .then(()=>$('authErr').textContent='✅ أُرسل رابط الاستعادة إلى بريدك — اتبعه ثم ادخل بكلمة المرور الجديدة.')
+    .catch(authErr);
+};
 $('btnLogout').onclick = ()=> auth.signOut();
 
 auth.onAuthStateChanged(u=>{
