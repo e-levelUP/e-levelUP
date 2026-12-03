@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LevelUp 1.0.2 — النهوض بالحياة</title>
+<title>LevelUp 1.0.3 — النهوض بالحياة</title>
 
 <!-- الخطوط -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -183,7 +183,7 @@ section.view.on{display:block}
   <div class="logo">
     <div class="crest">🜲</div>
     <h1 style="color:var(--gold2)">LevelUp</h1>
-    <p class="tagline">النسخة التأسيسية 1.0.2 — منصة النهوض بالحياة</p>
+    <p class="tagline">النسخة التأسيسية 1.0.3 — منصة النهوض بالحياة</p>
   </div>
   <div class="field"><input id="email" type="email" placeholder="البريد الإلكتروني"></div>
   <div class="field"><input id="pass" type="password" placeholder="كلمة المرور"></div>
@@ -401,10 +401,27 @@ function authErr(e){
   $('authErr').textContent = AUTH_MSG[e.code] || 'خطأ: '+e.message;
   console.error('[LevelUp auth]', e.code, e.message);   // للتفاصيل الكاملة في F12
 }
-$('btnLogin').onclick = ()=>{ $('authErr').textContent='';
-  auth.signInWithEmailAndPassword($('email').value.trim(), $('pass').value).catch(authErr); };
+$('btnLogin').onclick = ()=>{
+  $('authErr').textContent='';
+  const em = $('email').value.trim().toLowerCase();
+  const pw = $('pass').value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ $('authErr').textContent='صيغة البريد غير صحيحة.'; return; }
+  if(pw.length<6){ $('authErr').textContent='كلمة المرور 6 أحرف على الأقل.'; return; }
+  auth.signInWithEmailAndPassword(em, pw).catch(e=>{
+    if(e.code==='auth/invalid-credential' || e.code==='auth/user-not-found'){
+      /* دخول ذكي: الحساب غير موجود → يُنشأ تلقائياً */
+      auth.createUserWithEmailAndPassword(em, pw)
+        .then(()=>$('authErr').textContent='✅ لم يكن لديك حساب، فأُنشئ الآن وأنت داخل التطبيق.')
+        .catch(e2=>{
+          if(e2.code==='auth/email-already-in-use')
+            $('authErr').textContent='الحساب موجود بكلمة مرور مختلفة — استخدم «نسيت كلمة المرور» بالأسفل.';
+          else authErr(e2);
+        });
+    } else authErr(e);
+  });
+};
 $('btnSignup').onclick = ()=>{ $('authErr').textContent='';
-  auth.createUserWithEmailAndPassword($('email').value.trim(), $('pass').value).catch(authErr); };
+  auth.createUserWithEmailAndPassword($('email').value.trim().toLowerCase(), $('pass').value).catch(authErr); };
 $('btnReset').onclick = ()=>{
   const em = $('email').value.trim();
   if(!em){ $('authErr').textContent='اكتب بريدك أولاً في خانة البريد.'; return; }
@@ -534,12 +551,13 @@ function switchTab(v){ document.querySelector(`nav.tabs button[data-v="${v}"]`).
 async function toggleComp(pid, idx){
   const p = projects.find(x=>x.id===pid);
   p.components[idx].done = !p.components[idx].done;
+  const justDone = p.components[idx].done;
   const done = p.components.filter(c=>c.done).length;
   await col('projects').doc(pid).update({ components:p.components });
   if(done===p.components.length && !p.completed){
     await col('projects').doc(pid).update({ completed:true });
     award(120,'project','إتمام مشروع: '+p.name);
-  } else award(10,'project','مكوّن في مشروع: '+p.name);
+  } else if(justDone) award(10,'project','مكوّن في مشروع: '+p.name);
   await loadAll();
 }
 
